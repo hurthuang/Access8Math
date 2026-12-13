@@ -46,4 +46,7 @@ class Nemeth2LaTeXTranslator:
 			data = data[1:]
 		data = self.normalizer.normalize(data)
 		result = self.transformer.transform(self.parser.parse(data)).strip()
+		# Comma ⠠ followed by 8 (⠦) is read as the opening single quote ⠠⠦ (‘): 1,800 became 1‘00 and (5,8) became (5‘).
+		# A digit is never directly followed by an opening single quote, so turn it back into comma + 8
+		result = re.sub(r"(\d)‘", r"\1,8", result)
 		return _mark_functions(result)
